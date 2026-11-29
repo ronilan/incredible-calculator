@@ -2,7 +2,14 @@ use crate::state::State;
 use incredible::*;
 use incredible_elements::Rectangle;
 
-use super::{buttons, display, title};
+use crate::ui::screens::scientific::ui::{
+    build_add, build_angle_buttons, build_ans_button, build_clear_all, build_clear_entry,
+    build_decimal_button, build_delete_button, build_divide, build_e, build_ee, build_equals_button,
+    build_factorial, build_inv_button, build_multiply, build_num_button, build_paren_close,
+    build_paren_open, build_percent_button, build_pi, build_power, build_rand_button,
+    build_reciprocal_button, build_sign_button, build_sin, build_sqrt, build_subtract,
+    build_tan, build_cos, build_log, build_ln, display, title,
+};
 
 /// The scientific calculator's exact grid size. The native window is sized to
 /// match it, so the calculator fills the window without spare rows or columns.
@@ -32,82 +39,82 @@ pub(crate) fn build() -> Rectangle<State> {
     calculator.add(display::build());
 
     // Left column: the angle-mode pair and the extra values.
-    let angle = buttons::build_angle_buttons();
+    let angle = build_angle_buttons();
     angle.x(COLUMN_X).y(ROW_Y);
     calculator.add(angle);
 
-    let inverse = buttons::build_inv_button();
+    let inverse = build_inv_button();
     inverse.x(COLUMN_X).y(ROW_Y + 2 * ROW_STEP);
     calculator.add(inverse);
 
-    let rand = buttons::build_rand_button();
+    let rand = build_rand_button();
     rand.x(COLUMN_X).y(ROW_Y + 3 * ROW_STEP);
     calculator.add(rand);
 
-    let ans = buttons::build_ans_button();
+    let ans = build_ans_button();
     ans.x(COLUMN_X).y(ROW_Y + 4 * ROW_STEP);
     calculator.add(ans);
 
     // Row 1: parens, percent, delete, clear pair, divide.
-    let open = buttons::build_op_button("(");
+    let open = build_paren_open();
     open.x(COLUMN_X + COLUMN_STEP).y(ROW_Y);
     calculator.add(open);
 
-    let close = buttons::build_op_button(")");
+    let close = build_paren_close();
     close.x(COLUMN_X + 2 * COLUMN_STEP).y(ROW_Y);
     calculator.add(close);
 
-    let percentage = buttons::build_percent_button();
+    let percentage = build_percent_button();
     percentage.x(COLUMN_X + 3 * COLUMN_STEP).y(ROW_Y);
     calculator.add(percentage);
 
-    let delete = buttons::build_delete_button();
+    let delete = build_delete_button();
     delete.x(COLUMN_X + 4 * COLUMN_STEP).y(ROW_Y);
     calculator.add(delete);
 
-    let clear_entry = buttons::build_clear_button("C", false);
-    clear_entry.x(COLUMN_X + 5 * COLUMN_STEP).y(ROW_Y);
-    calculator.add(clear_entry);
-
-    let clear_all = buttons::build_clear_button("AC", true);
-    clear_all.x(COLUMN_X + 6 * COLUMN_STEP).y(ROW_Y);
+    let clear_all = build_clear_all();
+    clear_all.x(COLUMN_X + 5 * COLUMN_STEP).y(ROW_Y);
     calculator.add(clear_all);
 
-    let divide = buttons::build_op_button("÷");
+    let clear_entry = build_clear_entry();
+    clear_entry.x(COLUMN_X + 6 * COLUMN_STEP).y(ROW_Y);
+    calculator.add(clear_entry);
+
+    let divide = build_divide();
     divide.x(COLUMN_X + 7 * COLUMN_STEP).y(ROW_Y);
     calculator.add(divide);
 
     // Row 2: factorial, sin, ln.
-    let factorial = buttons::build_func_button("x!", "fact", Key::Char('!'), None);
+    let factorial = build_factorial();
     factorial.x(COLUMN_X + COLUMN_STEP).y(ROW_Y + ROW_STEP);
     calculator.add(factorial);
 
-    let sin = buttons::build_func_button("sin", "sin", Key::Char('s'), Some("sin⁻¹"));
+    let sin = build_sin();
     sin.x(COLUMN_X + 2 * COLUMN_STEP).y(ROW_Y + ROW_STEP);
     calculator.add(sin);
 
-    let ln = buttons::build_func_button("ln", "ln", Key::Char('n'), Some("eˣ"));
+    let ln = build_ln();
     ln.x(COLUMN_X + 3 * COLUMN_STEP).y(ROW_Y + ROW_STEP);
     calculator.add(ln);
 
-    let multiply = buttons::build_op_button("×");
+    let multiply = build_multiply();
     multiply.x(COLUMN_X + 7 * COLUMN_STEP).y(ROW_Y + ROW_STEP);
     calculator.add(multiply);
 
     // Row 3: pi, cos, log.
-    let pi = buttons::build_const_button("π", Key::Char('p'));
+    let pi = build_pi();
     pi.x(COLUMN_X + COLUMN_STEP).y(ROW_Y + 2 * ROW_STEP);
     calculator.add(pi);
 
-    let cos = buttons::build_func_button("cos", "cos", Key::Char('c'), Some("cos⁻¹"));
+    let cos = build_cos();
     cos.x(COLUMN_X + 2 * COLUMN_STEP).y(ROW_Y + 2 * ROW_STEP);
     calculator.add(cos);
 
-    let log = buttons::build_func_button("log", "log", Key::Char('l'), Some("10ˣ"));
+    let log = build_log();
     log.x(COLUMN_X + 3 * COLUMN_STEP).y(ROW_Y + 2 * ROW_STEP);
     calculator.add(log);
 
-    let subtract = buttons::build_op_button("−");
+    let subtract = build_subtract();
     subtract
         .x(COLUMN_X + 7 * COLUMN_STEP)
         .y(ROW_Y + 2 * ROW_STEP);
@@ -117,8 +124,11 @@ pub(crate) fn build() -> Rectangle<State> {
     let number_rows = [["7", "8", "9"], ["4", "5", "6"], ["1", "2", "3"]];
     for (row, digits) in number_rows.iter().enumerate() {
         for (column, text) in digits.iter().enumerate() {
-            let button = buttons::build_num_button(text);
+            let button = build_num_button();
+            let val = text.chars().next().unwrap();
             button
+                .text(text)
+                .key_combination(Some(KeyCombination::new(Key::Char(val), &[])))
                 .x(COLUMN_X + (NUMBER_COLUMN + column as isize) * COLUMN_STEP)
                 .y(ROW_Y + (NUMBER_ROW + row as isize) * ROW_STEP);
             calculator.add(button);
@@ -126,50 +136,53 @@ pub(crate) fn build() -> Rectangle<State> {
     }
 
     // Row 4: e, tan, sqrt, add.
-    let e = buttons::build_const_button("e", Key::Char('e'));
+    let e = build_e();
     e.x(COLUMN_X + COLUMN_STEP).y(ROW_Y + 3 * ROW_STEP);
     calculator.add(e);
 
-    let tan = buttons::build_func_button("tan", "tan", Key::Char('t'), Some("tan⁻¹"));
+    let tan = build_tan();
     tan.x(COLUMN_X + 2 * COLUMN_STEP).y(ROW_Y + 3 * ROW_STEP);
     calculator.add(tan);
 
-    let sqrt = buttons::build_func_button("√", "sqrt", Key::Char('q'), Some("x²"));
+    let sqrt = build_sqrt();
     sqrt.x(COLUMN_X + 3 * COLUMN_STEP).y(ROW_Y + 3 * ROW_STEP);
     calculator.add(sqrt);
 
-    let add = buttons::build_op_button("+");
+    let add = build_add();
     add.x(COLUMN_X + 7 * COLUMN_STEP).y(ROW_Y + 3 * ROW_STEP);
     calculator.add(add);
 
     // Row 5: reciprocal, EE, power, sign, zero, decimal, equals.
-    let reciprocal = buttons::build_reciprocal_button();
+    let reciprocal = build_reciprocal_button();
     reciprocal.x(COLUMN_X + COLUMN_STEP).y(ROW_Y + 4 * ROW_STEP);
     calculator.add(reciprocal);
 
-    let ee = buttons::build_op_button("EE");
+    let ee = build_ee();
     ee.x(COLUMN_X + 2 * COLUMN_STEP).y(ROW_Y + 4 * ROW_STEP);
     calculator.add(ee);
 
-    let power = buttons::build_op_button("^");
+    let power = build_power();
     power.x(COLUMN_X + 3 * COLUMN_STEP).y(ROW_Y + 4 * ROW_STEP);
     calculator.add(power);
 
-    let sign = buttons::build_sign_button();
+    let sign = build_sign_button();
     sign.x(COLUMN_X + 4 * COLUMN_STEP).y(ROW_Y + 4 * ROW_STEP);
     calculator.add(sign);
 
-    let zero = buttons::build_num_button("0");
-    zero.x(COLUMN_X + 5 * COLUMN_STEP).y(ROW_Y + 4 * ROW_STEP);
+    let zero = build_num_button();
+    zero.text("0")
+        .key_combination(Some(KeyCombination::new(Key::Char('0'), &[])))
+        .x(COLUMN_X + 5 * COLUMN_STEP)
+        .y(ROW_Y + 4 * ROW_STEP);
     calculator.add(zero);
 
-    let decimal = buttons::build_decimal_button();
+    let decimal = build_decimal_button();
     decimal
         .x(COLUMN_X + 6 * COLUMN_STEP)
         .y(ROW_Y + 4 * ROW_STEP);
     calculator.add(decimal);
 
-    let equals = buttons::build_equals_button();
+    let equals = build_equals_button();
     equals.x(COLUMN_X + 7 * COLUMN_STEP).y(ROW_Y + 4 * ROW_STEP);
     calculator.add(equals);
 

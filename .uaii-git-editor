@@ -1,8 +1,0 @@
-{
-  "ai": true,
-  "headless": {
-    "model": "opencode/big-pickle",
-    "name": "opencode"
-  },
-  "theme-mode": 2
-}

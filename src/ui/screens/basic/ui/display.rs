@@ -18,7 +18,7 @@ pub(crate) fn build() -> Rectangle<State> {
         .height(FRAME_HEIGHT)
         .style_handle("Display");
 
-    let digit_display = Text::default();
+    let digit_display: Text<State> = Text::default();
     digit_display
         .x(1)
         .y(1)
@@ -26,7 +26,7 @@ pub(crate) fn build() -> Rectangle<State> {
         .capture(Capture::all())
         .style_handle("Display_digit");
 
-    digit_display.on_state(|el, state: &State, _ev| {
+    digit_display.on_state(|el, state, _ev| {
         let shown = if state.display.is_empty() {
             "0"
         } else {

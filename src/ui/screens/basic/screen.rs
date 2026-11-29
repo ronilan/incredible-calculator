@@ -2,18 +2,21 @@ use incredible::*;
 use incredible_elements::Rectangle;
 use incredible_helpers_layout::*;
 
-use crate::state::{CalcMode, State};
+use crate::state::State;
+use crate::ui::layout;
+use crate::ui::state::CalcMode;
 use crate::ui::themes::*;
 
-use super::calculator;
+use crate::ui::screens::basic::ui::calculator;
 
 /// Builds the whole basic screen: a full-window rectangle with the
 /// calculator centered inside it.
 pub fn build() -> Rectangle<State> {
     let screen = Rectangle::new();
+    let (width, height) = layout::screen_size(Platform::columns(), Platform::rows());
     screen
-        .width(Platform::columns())
-        .height(Platform::rows())
+        .width(width)
+        .height(height)
         .handle("basic_screen")
         .showed(false);
 
@@ -22,9 +25,10 @@ pub fn build() -> Rectangle<State> {
     apple_theme();
 
     screen
-        .on_window(|el, _state, event| {
+        .on_window(|el, _, event| {
             if event.window == Window::Resize {
-                el.width(event.columns).height(event.rows);
+                let (width, height) = layout::screen_size(event.columns, event.rows);
+                el.width(width).height(height);
                 el.elements_to_center();
                 el.draw();
             }

@@ -43,7 +43,6 @@ pub fn apple_theme() {
             .set(Some(Color::Ansi(Colors::hex_to_ansi8("#FF9500"))));
         s.focused.decor.bold.set(Some(false));
         s.entered.decor.bold.set(Some(true));
-        s.entered.pointer.set(Some(PointerShape::Pointer));
     });
 
     theme_rule::<Style>("NumberButton", |s| {
@@ -54,7 +53,6 @@ pub fn apple_theme() {
             .set(Some(Color::Ansi(Colors::hex_to_ansi8("#666666"))));
         s.focused.decor.bold.set(Some(false));
         s.entered.decor.bold.set(Some(true));
-        s.entered.pointer.set(Some(PointerShape::Pointer));
     });
 
     theme_rule::<Style>("AdditionalButton", |s| {
@@ -65,7 +63,6 @@ pub fn apple_theme() {
             .set(Some(Color::Ansi(Colors::hex_to_ansi8("#444444"))));
         s.focused.decor.bold.set(Some(false));
         s.entered.decor.bold.set(Some(true));
-        s.entered.pointer.set(Some(PointerShape::Pointer));
     });
 
     theme_rule::<Style>("ScientificButton", |s| {
@@ -76,7 +73,6 @@ pub fn apple_theme() {
             .set(Some(Color::Ansi(Colors::hex_to_ansi8("#555555"))));
         s.focused.decor.bold.set(Some(false));
         s.entered.decor.bold.set(Some(true));
-        s.entered.pointer.set(Some(PointerShape::Pointer));
     });
 }
 

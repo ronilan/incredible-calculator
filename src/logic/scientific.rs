@@ -324,7 +324,7 @@ pub fn input_sign(state: &mut State) {
     if state.expression == "Error" {
         return;
     }
-    let Some((start, _)) = trailing_number(&state.expression) else {
+    let Some((start, _ev)) = trailing_number(&state.expression) else {
         return;
     };
 
@@ -901,7 +901,7 @@ fn find_last_call(haystack: &str) -> Option<(usize, &'static str)> {
 
     for name in FUNCTIONS {
         let needle = format!("{name}(");
-        for (start, _) in haystack.match_indices(&needle) {
+        for (start, _ev) in haystack.match_indices(&needle) {
             let tail_of_a_name = haystack[..start]
                 .chars()
                 .next_back()
@@ -909,7 +909,7 @@ fn find_last_call(haystack: &str) -> Option<(usize, &'static str)> {
             if tail_of_a_name {
                 continue;
             }
-            if best.is_none_or(|(best_start, _)| start > best_start) {
+            if best.is_none_or(|(best_start, _ev)| start > best_start) {
                 best = Some((start, name));
             }
         }

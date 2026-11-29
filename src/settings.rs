@@ -1,15 +1,14 @@
 use std::fs;
 use std::path::PathBuf;
 
-use crate::state::{CalcMode, State};
+use crate::state::State;
+use crate::ui::state::CalcMode;
+use crate::ui::THEME_COUNT;
 
 #[cfg(not(target_arch = "wasm32"))]
 const DATA_DIR: &str = "incredible-calculator";
 #[cfg(not(target_arch = "wasm32"))]
 const DATA_FILE: &str = ".incredible-calculator";
-
-/// Number of themes the palette cycles through.
-pub const THEME_COUNT: u8 = 4;
 
 /// Preferences that survive a restart: the palette, which calculator was
 /// open, and its angle mode. Calculations are deliberately not persisted.

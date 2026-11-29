@@ -5,10 +5,6 @@ pub mod settings;
 pub mod state;
 pub mod ui;
 
-pub fn run() {
+fn main() {
     runtime::run();
-}
-
-pub fn main() {
-    run();
 }

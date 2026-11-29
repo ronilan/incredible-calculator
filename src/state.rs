@@ -1,3 +1,5 @@
+use crate::ui::state::CalcMode;
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Token {
     Number(f64),
@@ -8,12 +10,6 @@ pub enum Token {
 pub enum ClearMode {
     All,
     Entry,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum CalcMode {
-    Basic,
-    Scientific,
 }
 
 #[derive(Clone, Debug, PartialEq)]
