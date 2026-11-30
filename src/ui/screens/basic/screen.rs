@@ -4,10 +4,10 @@ use incredible_helpers_layout::*;
 
 use crate::state::State;
 use crate::ui::layout;
-use crate::ui::state::CalcMode;
+use crate::state::CalcMode;
 use crate::ui::themes::*;
 
-use crate::ui::screens::basic::ui::calculator;
+use crate::ui::screens::basic::calculator;
 
 /// Builds the whole basic screen: a full-window rectangle with the
 /// calculator centered inside it.

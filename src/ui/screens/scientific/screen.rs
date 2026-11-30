@@ -5,10 +5,10 @@ use incredible_helpers_layout::*;
 use crate::logic::scientific;
 use crate::state::State;
 use crate::ui::layout;
-use crate::ui::state::CalcMode;
+use crate::state::CalcMode;
 use crate::ui::themes::*;
 
-use crate::ui::screens::scientific::ui::calculator;
+use crate::ui::screens::scientific::calculator;
 
 /// Builds the whole scientific screen: a full-window rectangle with the
 /// calculator centered inside it.

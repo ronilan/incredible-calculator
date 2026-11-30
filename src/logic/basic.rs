@@ -29,6 +29,38 @@ fn has_pending_op(formula: &[Token]) -> bool {
     formula.iter().any(|t| matches!(t, Token::Op(_)))
 }
 
+fn apply_op(lhs: f64, op: char, rhs: f64) -> Option<f64> {
+    match op {
+        '+' => Some(lhs + rhs),
+        '-' => Some(lhs - rhs),
+        '*' => Some(lhs * rhs),
+        '/' => {
+            if rhs == 0.0 {
+                None
+            } else {
+                Some(lhs / rhs)
+            }
+        }
+        '%' => Some(lhs % rhs),
+        _ => None,
+    }
+}
+
+/// The last operator in the formula and the number that follows it, used to
+/// repeat the operation when `=` is pressed again.
+fn last_op_and_rhs(formula: &[Token]) -> Option<(char, f64)> {
+    let op_idx = formula.iter().rposition(|t| matches!(t, Token::Op(_)))?;
+    let op = match formula[op_idx] {
+        Token::Op(c) => c,
+        _ => unreachable!(),
+    };
+    let rhs = formula[op_idx + 1..].iter().find_map(|t| match t {
+        Token::Number(n) => Some(*n),
+        _ => None,
+    })?;
+    Some((op, rhs))
+}
+
 fn eval_formula(formula: &[Token]) -> Option<f64> {
     if formula.is_empty() {
         return None;
@@ -51,30 +83,13 @@ fn eval_formula(formula: &[Token]) -> Option<f64> {
     }
     let mut result = nums[0];
     for (i, op) in ops.iter().enumerate() {
-        let rhs = nums[i + 1];
-        result = match op {
-            '+' => result + rhs,
-            '-' => result - rhs,
-            '*' => result * rhs,
-            '/' => {
-                if rhs == 0.0 {
-                    return None;
-                }
-                result / rhs
-            }
-            '%' => result % rhs,
-            _ => return None,
-        };
+        result = apply_op(result, *op, nums[i + 1])?;
     }
     Some(result)
 }
 
 fn round(n: f64) -> f64 {
-    if n.abs() < SNAP_THRESHOLD {
-        0.0
-    } else {
-        n
-    }
+    if n.abs() < SNAP_THRESHOLD { 0.0 } else { n }
 }
 
 fn commit_current(state: &mut State) {
@@ -157,34 +172,44 @@ pub fn handle_operator(state: &mut State, op: char) {
     state.just_evaluated = false;
     state.repeat_op = None;
     state.repeat_rhs = None;
+    state.clear_mode = ClearMode::All;
 }
 
 // Equals
 pub fn handle_equals(state: &mut State) {
     commit_current(state);
 
-    let result = eval_formula(&state.formula);
-    if let Some(res) = result {
+    let has_op = state.formula.iter().any(|t| matches!(t, Token::Op(_)));
+
+    if has_op {
+        if let Some(res) = eval_formula(&state.formula) {
+            if let Some((op, rhs)) = last_op_and_rhs(&state.formula) {
+                state.repeat_op = Some(op);
+                state.repeat_rhs = Some(rhs);
+            }
+            let rounded = round(res);
+            state.display = format_number(rounded);
+            state.formula = vec![Token::Number(rounded)];
+        } else if !state.formula.is_empty() {
+            state.display = "Error".into();
+        }
+    } else if let (Some(op), Some(rhs)) = (state.repeat_op, state.repeat_rhs) {
+        // Repeated `=`: apply the last operation to the current result.
+        let lhs = state.display.parse::<f64>().unwrap_or(0.0);
+        if let Some(res) = apply_op(lhs, op, rhs) {
+            let rounded = round(res);
+            state.display = format_number(rounded);
+            state.formula = vec![Token::Number(rounded)];
+        }
+    } else if let Some(res) = eval_formula(&state.formula) {
         let rounded = round(res);
         state.display = format_number(rounded);
         state.formula = vec![Token::Number(rounded)];
-    } else if !state.formula.is_empty() {
-        state.display = "Error".into();
     }
 
     state.current.clear();
     state.just_evaluated = true;
-
-    if state.formula.len() >= 3 {
-        if let (Some(Token::Number(_)), Some(Token::Op(_op))) = (
-            state.formula.first(),
-            state.formula.get(1),
-        ) {
-            let mut formula_clone = state.formula.clone();
-            formula_clone.drain(..2);
-            state.formula = formula_clone;
-        }
-    }
+    state.clear_mode = ClearMode::All;
 }
 
 // Number
@@ -206,6 +231,7 @@ pub fn handle_number(state: &mut State, c: char) {
 
     state.current.push(c);
     state.display = state.current.clone();
+    state.clear_mode = ClearMode::Entry;
 }
 
 // Dot
@@ -221,8 +247,14 @@ pub fn handle_dot(state: &mut State) {
         state.current = "0".into();
     }
 
+    if state.current.len() >= MAX_DISPLAY_CHARS {
+        return;
+    }
+
     if !state.current.contains('.') {
         state.current.push('.');
         state.display = state.current.clone();
     }
+
+    state.clear_mode = ClearMode::Entry;
 }

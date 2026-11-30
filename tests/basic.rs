@@ -345,3 +345,33 @@ fn a_dot_is_not_added_once_the_display_is_full() {
     assert_eq!(state.current.len(), 24);
     assert!(!state.display.contains('.'));
 }
+
+
+#[test]
+fn division_by_zero_returns_error() {
+    let mut state = State::new();
+    type_digits(&mut state, "5");
+    handle_operator(&mut state, '/');
+    type_digits(&mut state, "0");
+    handle_equals(&mut state);
+    assert_eq!(state.display, "Error");
+}
+
+#[test]
+fn percentage_operator_in_formula() {
+    let mut state = State::new();
+    type_digits(&mut state, "10");
+    handle_operator(&mut state, '%');
+    type_digits(&mut state, "3");
+    handle_equals(&mut state);
+    assert_eq!(state.display, "1");
+}
+
+#[test]
+fn trailing_operator_returns_error() {
+    let mut state = State::new();
+    type_digits(&mut state, "5");
+    handle_operator(&mut state, '+');
+    handle_equals(&mut state);
+    assert_eq!(state.display, "Error");
+}

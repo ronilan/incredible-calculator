@@ -96,3 +96,22 @@ fn arc_cosine_is_not_read_as_cosine() {
     calculate(&mut state);
     assert_eq!(state.display, "Error");
 }
+
+#[test]
+fn input_func_inv_toggles_inverse() {
+    let mut state = State::new();
+    assert!(!state.is_inverse);
+    input_func(&mut state, "inv");
+    assert!(state.is_inverse);
+    input_func(&mut state, "inv");
+    assert!(!state.is_inverse);
+}
+
+#[test]
+fn input_func_ans_delegates_to_input_ans() {
+    let mut state = State::new();
+    state.last_ans = 7.0;
+    state.should_reset = true;
+    input_func(&mut state, "Ans");
+    assert_eq!(state.expression, "Ans");
+}

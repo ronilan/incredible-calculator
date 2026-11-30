@@ -1,8 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use crate::state::State;
-use crate::ui::state::CalcMode;
+use crate::state::{CalcMode, State};
 use crate::ui::THEME_COUNT;
 
 #[cfg(not(target_arch = "wasm32"))]

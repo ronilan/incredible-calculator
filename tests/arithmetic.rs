@@ -1,5 +1,5 @@
 use incredible_calculator::logic::scientific::{
-    calculate, handle_number, input_const, input_func, input_op, input_paren, input_percent,
+    calculate, handle_number, input_const, input_func, input_op, input_paren, input_percent, input_root, input_square,
     input_sign, set_angle_mode, toggle_inverse,
 };
 use incredible_calculator::state::State;
@@ -399,4 +399,41 @@ fn a_function_argument_can_hold_a_parenthesised_expression() {
 
     // sin(9°) = 0.156434465040...
     assert_eq!(result(&mut state), "0.15643446504");
+}
+
+#[test]
+fn square_appends_power_two() {
+    let mut state = State::new();
+    type_digits(&mut state, "5");
+    input_square(&mut state);
+    assert_eq!(state.expression, "5 ^ 2");
+    calculate(&mut state);
+    assert_eq!(state.display, "25");
+}
+
+#[test]
+fn square_on_error_resets() {
+    let mut state = State::new();
+    state.expression = "Error".into();
+    input_square(&mut state);
+    assert_eq!(state.expression, "0 ^ 2");
+}
+
+#[test]
+fn root_opens_nth_root() {
+    let mut state = State::new();
+    type_digits(&mut state, "8");
+    input_root(&mut state);
+    type_digits(&mut state, "3");
+    input_paren(&mut state, ')');
+    calculate(&mut state);
+    assert_eq!(state.display, "2");
+}
+
+#[test]
+fn root_on_error_resets() {
+    let mut state = State::new();
+    state.expression = "Error".into();
+    input_root(&mut state);
+    assert_eq!(state.expression, "0 ^ ( 1 / ");
 }

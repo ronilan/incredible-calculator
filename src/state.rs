@@ -1,4 +1,9 @@
-use crate::ui::state::CalcMode;
+/// Screen selector for the active calculator.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum CalcMode {
+    Basic,
+    Scientific,
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Token {
